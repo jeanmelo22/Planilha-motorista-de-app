@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriverFinance - Controle Financeiro para Motoristas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-car text-2xl"></i>
+                    <h1 class="text-2xl font-bold">DriverFinance</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="container mx-auto px-6 py-8">
+        <section class="mb-8">
+            <div class="flex items-center mb-6">
+                <i class="fas fa-chart-line text-3xl text-purple-600 mr-3"></i>
+                <h2 class="text-3xl font-bold text-gray-800">Dashboard Financeiro</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Receita Este Mês</p>
+                            <p class="text-2xl font-bold text-green-600" id="receita-mensal">R$ 0,00</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-dollar-sign text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Gastos Este Mês</p>
+                            <p class="text-2xl font-bold text-red-600" id="gastos-mensal">R$ 0,00</p>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-full">
+                            <i class="fas fa-credit-card text-red-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Lucro Líquido</p>
+                            <p class="text-2xl font-bold text-blue-600" id="lucro-liquido">R$ 0,00</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-chart-bar text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Km Este Mês</p>
+                            <p class="text-2xl font-bold text-yellow-600" id="km-mensal">0 km</p>
+                        </div>
+                        <div class="bg-yellow-100 p-3 rounded-full">
+                            <i class="fas fa-tachometer-alt text-yellow-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Ações Rápidas</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="abrirModalReceita()" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Nova Receita</span>
+                </button>
+                <button onclick="abrirModalGasto()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-minus"></i>
+                    <span>Novo Gasto</span>
+                </button>
+                <button onclick="abrirModalAbastecimento()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-gas-pump"></i>
+                    <span>Abastecimento</span>
+                </button>
+                <button class="bg-purple-500 hover:bg-purple-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Relatórios</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Receitas x Gastos</h3>
+                    <div style="height: 300px;">
+                        <canvas id="grafico-receitas-gastos"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Gastos por Categoria</h3>
+                    <div style="height: 300px;">
+                        <canvas id="grafico-categorias"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Transações Recentes</h3>
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transacoes-recentes">
+                        <!-- Transações aparecerão aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <!-- Modal Nova Receita -->
+    <div id="modal-receita" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold text-gray-800">Nova Receita</h3>
+                    <button onclick="fecharModal('modal-receita')" class="float-right text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="form-receita" class="px-6 py-4">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Data</label>
+                        <input type="date" name="data" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Aplicativo</label>
+                        <select name="aplicativo" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                            <option value="">Selecione...</option>
+                            <option value="Uber">Uber</option>
+                            <option value="99">99</option>
+                            <option value="InDrive">InDrive</option>
+                            <option value="iFood">iFood</option>
+                            <option value="Rappi">Rappi</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Valor Bruto (R$)</label>
+                        <input type="number" name="valor_bruto" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Taxa do App (R$)</label>
+                        <input type="number" name="taxa_aplicativo" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" onclick="fecharModal('modal-receita')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-md">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Novo Gasto -->
+    <div id="modal-gasto" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold text-gray-800">Novo Gasto</h3>
+                    <button onclick="fecharModal('modal-gasto')" class="float-right text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="form-gasto" class="px-6 py-4">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Data</label>
+                        <input type="date" name="data" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Categoria</label>
+                        <select name="categoria" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                            <option value="">Selecione...</option>
+                            <option value="Combustível">Combustível</option>
+                            <option value="Seguro">Seguro</option>
+                            <option value="Parcela Carro">Parcela Carro</option>
+                            <option value="Manutenção">Manutenção</option>
+                            <option value="IPVA/Licenciamento">IPVA/Licenciamento</option>
+                            <option value="Gastos Diários">Gastos Diários</option>
+                            <option value="Casa">Casa</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Descrição</label>
+                        <input type="text" name="descricao" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Valor (R$)</label>
+                        <input type="number" name="valor" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" onclick="fecharModal('modal-gasto')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-md">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Dados simulados
+        let receitas = [
+            {id: 1, data: '2024-01-15', aplicativo: 'Uber', valor_bruto: 450, taxa_aplicativo: 90, valor_liquido: 360},
+            {id: 2, data: '2024-01-10', aplicativo: '99', valor_bruto: 320, taxa_aplicativo: 48, valor_liquido: 272}
+        ];
+        
+        let gastos = [
+            {id: 1, data: '2024-01-14', categoria: 'Combustível', descricao: 'Abastecimento', valor: 85.50},
+            {id: 2, data: '2024-01-05', categoria: 'Manutenção', descricao: 'Troca de óleo', valor: 120.00}
+        ];
+
+        // Inicializar app
+        document.addEventListener('DOMContentLoaded', function() {
+            atualizarDashboard();
+            criarGraficos();
+            carregarTransacoes();
+        });
+
+        // Atualizar dashboard
+        function atualizarDashboard() {
+            const totalReceitas = receitas.reduce((sum, r) => sum + r.valor_liquido, 0);
+            const totalGastos = gastos.reduce((sum, g) => sum + g.valor, 0);
+            const lucro = totalReceitas - totalGastos;
+
+            document.getElementById('receita-mensal').textContent = formatarMoeda(totalReceitas);
+            document.getElementById('gastos-mensal').textContent = formatarMoeda(totalGastos);
+            document.getElementById('lucro-liquido').textContent = formatarMoeda(lucro);
+            document.getElementById('km-mensal').textContent = '1.250 km';
+        }
+
+        // Criar gráficos
+        function criarGraficos() {
+            // Gráfico de receitas x gastos
+            const ctx1 = document.getElementById('grafico-receitas-gastos');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                        datasets: [{
+                            label: 'Receitas',
+                            data: [2800, 3200, 2900, 3100, 3300, 3000],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        }, {
+                            label: 'Gastos',
+                            data: [1200, 1300, 1100, 1250, 1400, 1300],
+                            borderColor: '#EF4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Gráfico de categorias
+            const ctx2 = document.getElementById('grafico-categorias');
+            if (ctx2) {
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Combustível', 'Manutenção', 'Seguro', 'Casa', 'Outros'],
+                        datasets: [{
+                            data: [450, 200, 300, 400, 150],
+                            backgroundColor: ['#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#3B82F6']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+        // Carregar transações recentes
+        function carregarTransacoes() {
+            const tbody = document.getElementById('transacoes-recentes');
+            const transacoes = [
+                ...receitas.map(r => ({...r, tipo: 'Receita', valor: r.valor_liquido})),
+                ...gastos.map(g => ({...g, tipo: 'Gasto', valor: -g.valor}))
+            ].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 5);
+
+            tbody.innerHTML = transacoes.map(t => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm">${new Date(t.data).toLocaleDateString('pt-BR')}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 text-xs rounded-full ${t.tipo === 'Receita' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${t.tipo}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-medium ${t.valor > 0 ? 'text-green-600' : 'text-red-600'}">
+                        ${formatarMoeda(Math.abs(t.valor))}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Funções dos modais
+        function abrirModalReceita() {
+            document.getElementById('modal-receita').classList.remove('hidden');
+            document.querySelector('#form-receita input[name="data"]').value = new Date().toISOString().split('T')[0];
+        }
+
+        function abrirModalGasto() {
+            document.getElementById('modal-gasto').classList.remove('hidden');
+            document.querySelector('#form-gasto input[name="data"]').value = new Date().toISOString().split('T')[0];
+        }
+
+        function abrirModalAbastecimento() {
+            document.getElementById('modal-gasto').classList.remove('hidden');
+            document.querySelector('#form-gasto select[name="categoria"]').value = 'Combustível';
+            document.querySelector('#form-gasto input[name="descricao"]').value = 'Abastecimento';
+            document.querySelector('#form-gasto input[name="data"]').value = new Date().toISOString().split('T')[0];
+        }
+
+        function fecharModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Salvar receita
+        document.getElementById('form-receita').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const receita = {
+                id: receitas.length + 1,
+                data: formData.get('data'),
+                aplicativo: formData.get('aplicativo'),
+                valor_bruto: parseFloat(formData.get('valor_bruto')),
+                taxa_aplicativo: parseFloat(formData.get('taxa_aplicativo') || 0),
+                valor_liquido: parseFloat(formData.get('valor_bruto')) - parseFloat(formData.get('taxa_aplicativo') || 0)
+            };
+            
+            receitas.push(receita);
+            atualizarDashboard();
+            carregarTransacoes();
+            fecharModal('modal-receita');
+            e.target.reset();
+            alert('Receita salva com sucesso!');
+        });
+        // Salvar gasto
+        document.getElementById('form-gasto').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const gasto = {
+                id: gastos.length + 1,
+                data: formData.get('data'),
+                categoria: formData.get('categoria'),
+                descricao: formData.get('descricao'),
+                valor: parseFloat(formData.get('valor'))
+            };
+            
+            gastos.push(gasto);
+            atualizarDashboard();
+            carregarTransacoes();
+            fecharModal('modal-gasto');
+            e.target.reset();
+            alert('Gasto salvo com sucesso!');
+        });
+
+        // Formatar moeda
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor);
+        }
+
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('bg-opacity-50')) {
+                const modals = document.querySelectorAll('[id^="modal-"]');
+                modals.forEach(modal => modal.classList.add('hidden'));
+            }
+        });
+    </script>
+</body>
+</html>
